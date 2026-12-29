@@ -27,7 +27,7 @@ Jogo 3D de navegador em estilo chibi, multiplayer e com bots, em que você vive 
 | E | sugar, néctar, ovos | jogar a água fora |
 | Esc / M | pausa / som | pausa / som |
 
-No celular aparecem direcional e botões na tela.
+No celular, encoste o polegar para a rodinha de movimento aparecer, arraste do outro lado para olhar e use os botões. Sensibilidade, tamanho e modo canhoto ficam na pausa.
 
 ## Rodar
 
@@ -47,6 +47,6 @@ Hospedado fora do Claude, o jogo roda com bots. O multiplayer usa a sala ao vivo
 - `atores.js`, `bichos.js`: personagens com ossos e animação
 - `inimigos.js`, `bots.js`: inteligência dos predadores e dos bots
 - `rede.js`: multiplayer
-- `som.js`: som 3D e música, tudo sintetizado
+- `som.js`: som 3D sintetizado
 - `jogo.js`: regras, controles, câmera e interface
 - `modelos.json`, `luz.json`, `tex/`: gerados por `ferramentas/esculpir.py`, `ferramentas/assar.py` e `ferramentas/texturas.py`. Rode `assar.py` sempre que mudar o mapa.

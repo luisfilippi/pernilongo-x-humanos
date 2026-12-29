@@ -4,13 +4,25 @@
 <meta charset="utf-8">
 <title>Pernilongo x Humanos</title>
 <meta name="claude:search" content="Jogo 3D multiplayer com bots, simulador de mosquito em estilo chibi num bairro brasileiro. O jogador é mosquito (nasce larva, suga sangue, foge de sapo, aranha, morcego e gato, cumpre missões, bota ovos e reencarna acumulando habilidades passivas) ou humano (caça com tapa, raquete elétrica, inseticida e chinelo). Tem dia e noite, chuva, apagão e carro do fumacê. Roguelike de linhagem, pernilongo, dengue.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1238">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pernilongo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Titan+One&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <canvas id="tela" tabindex="0" aria-label="Jogo"></canvas>
 <div id="marcas" aria-hidden="true"></div>
+<div id="toque" hidden>
+  <div id="zona"></div>
+  <div id="stick"><i></i></div>
+  <div id="botoes"></div>
+  <div id="topo"><button id="bPausa" aria-label="Pausa"></button><button id="bSom" aria-label="Som"></button><button id="bCheia" aria-label="Tela cheia"></button></div>
+  <div id="dicas"><p>Arraste aqui para se mover</p><p>Arraste aqui para olhar</p></div>
+</div>
 <div id="hud" hidden>
   <div id="objetivo"></div>
   <div id="missoes"></div>
@@ -25,7 +37,6 @@
   <div id="passivas"></div>
   <div id="armas"></div>
 </div>
-<div id="toque" hidden><div id="stick"><i></i></div><div id="botoes"></div></div>
 <main id="menu">
   <section>
     <h1>Pernilongo <span>x Humanos</span></h1>

@@ -102,9 +102,11 @@ const pFim = passe(`uniform sampler2D t,ao,bl;uniform float ex,dano,ven,vel,T,ag
   float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.04);k=mix(k,k*k*(3.-2.*k),.08);k+=vec3(.012,.004,-.01)*(1.-l);k*=1.-r2*mix(.42,1.,agua);
   k=mix(k,vec3(.62,.01,.03)*(.4+l),clamp(dano*smoothstep(.05,.42,r2)*1.5,0.,.9));k=mix(k,vec3(.55,.85,.25)*(.35+l),ven*smoothstep(.02,.4,r2)*.8);k=mix(k,vec3(l*.9),san*.75);
   k=pow(k,vec3(1./2.2));k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+T)*43758.5)-.5)*.012;gl_FragColor=vec4(k,1.);}`, {t: tx(), ao: tx(), bl: tx(), ex: expo, dano: {value: 0}, ven: {value: 0}, vel: {value: 0}, T: U.uT, agua: {value: 0}, temAO: {value: 0}, san: {value: 0}, px: {value: new THREE.Vector2()}}, {FXAA: 1});
+// placa integrada ou celular já começa mais leve
+const FRACA = (() => { try { const g = render.getContext(), d = g.getExtension('WEBGL_debug_renderer_info'); return CEL || /intel|uhd|iris|radeon\(tm\) graphics|vega \d|swiftshader/i.test(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''); } catch { return CEL; } })();
 const QUAL = {pr: CEL ? 1.15 : 1.5, ao: !CEL, niveis: CEL ? 3 : 5, sombra: true};
 function tamanho() {
-  const w = innerWidth, h = innerHeight; render.setPixelRatio(1); render.setSize(w, h, false); const pr = Math.min(devicePixelRatio, QUAL.pr), W = Math.max(2, w * pr | 0), H = Math.max(2, h * pr | 0); render.setPixelRatio(1); render.setSize(W, H, false); tela.style.width = '100%'; tela.style.height = '100%';
+  const w = innerWidth, h = innerHeight; render.setPixelRatio(1); render.setSize(w, h, false); const pr = Math.min(devicePixelRatio, QUAL.pr, Math.sqrt((QUAL.max || 1.5e6) / (w * h))), W = Math.max(2, w * pr | 0), H = Math.max(2, h * pr | 0); render.setPixelRatio(1); render.setSize(W, H, false); tela.style.width = '100%'; tela.style.height = '100%';
   for (const k in RT) [].concat(RT[k]).forEach(r => r.dispose()); RT.c = alvo(W, H, {depthBuffer: true, samples: 0}); RT.c.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); const a2 = CEL ? .5 : .6; RT.a = alvo(W * a2 | 0, H * a2 | 0); RT.b = alvo(W * a2 | 0, H * a2 | 0); RT.n = []; RT.m = []; for (let i = 0; i < QUAL.niveis; i++) { RT.n.push(alvo(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)))); RT.m.push(alvo(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)))); }
   cam.aspect = w / h; cam.updateProjectionMatrix(); pAO.uniforms.px.value.set(1 / W, 1 / H); pFim.uniforms.px.value.set(1 / W, 1 / H);
 }
