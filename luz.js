@@ -62,15 +62,15 @@ const ceu = new THREE.Mesh(new THREE.SphereGeometry(200, 40, 24), new THREE.Shad
   vec3 q=vec3(v.xz/(h+.16),uT*.012);float n=nu(q*1.15+vec3(uT*.01,0.,0.));float cb=smoothstep(mix(.52,.3,uMolhado),mix(.78,.6,uMolhado),n)*smoothstep(.02,.2,h);float lz=nu(q*1.15+vec3(uSolDir.x,uSolDir.z,0.)*.18);vec3 cl=mix(uZen*.55+uHor*.25,uHor*.8+uSolCor*.38,clamp(.5+(n-lz)*4.,0.,1.));c=mix(c,cl*(1.-uMolhado*.45),cb*.85);
   vec3 g=floor(v*170.);float st=step(.9972,hs(g))*smoothstep(.1,.4,h)*uNoite*(1.-cb);c+=st*(.5+.5*sin(uT*3.+hs(g+3.)*40.));gl_FragColor=vec4(c,1.);}`}));
 ceu.frustumCulled = false; ceu.renderOrder = -10; cena.add(ceu);
-const sol = new THREE.DirectionalLight('#fff', 1); sol.castShadow = true; sol.shadow.mapSize.set(CEL ? 1024 : 2048, CEL ? 1024 : 2048); const SR = 15; Object.assign(sol.shadow.camera, {left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 80}); sol.shadow.bias = -.0006; sol.shadow.normalBias = .035; sol.shadow.radius = 2.2; cena.add(sol, sol.target);
+const sol = new THREE.DirectionalLight('#fff', 1); sol.castShadow = true; sol.shadow.mapSize.set(CEL ? 768 : 1536, CEL ? 1024 : 2048); const SR = 15; Object.assign(sol.shadow.camera, {left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 80}); sol.shadow.bias = -.0006; sol.shadow.normalBias = .035; sol.shadow.radius = 2.2; cena.add(sol, sol.target);
 // ciclo do dia: hora 0..24. Cada linha: hora, horizonte, zênite, ambiente do céu, ambiente do chão, sol, força do sol, noite
 const HORAS = [[0, '#1c2350', '#070a22', '#5a68b0', '#2a3050', '#9fb4ff', .85, 1], [4.6, '#2a2c5c', '#0a0e2c', '#5f6cb4', '#2c3252', '#9fb4ff', .75, 1], [5.8, '#ff9a72', '#3f5aa8', '#8a86b8', '#4a3c46', '#ffb07a', 1.1, .15], [7.5, '#ffd9a8', '#4f9ae0', '#a9c4ea', '#6a6456', '#ffd9a0', 2.4, 0], [12, '#cfe8f7', '#2f86dc', '#b4d2f2', '#7d7a62', '#fff0d2', 2.9, 0], [16, '#ffe0ac', '#4a90d8', '#b2c6e6', '#77684f', '#ffdc9a', 2.7, 0], [17.6, '#ff9a58', '#6a5fb4', '#a48fc4', '#6a4a42', '#ff9f52', 2.3, 0], [18.5, '#ff6e5a', '#3b3484', '#7a68b0', '#432f40', '#ff7a48', 1.1, .3], [19.4, '#5a3a78', '#141440', '#646cb4', '#2e3054', '#9fb4ff', .7, .95], [24, '#1c2350', '#070a22', '#5a68b0', '#2a3050', '#9fb4ff', .85, 1]].map(l => l.map((v, i) => i > 0 && i < 6 ? new Cor(v) : v));
 const DIA = {hora: 17.4, chuva: 0, escuro: 0, raio: 0};
 function aplicaHora() {
-  const h = ((DIA.hora % 24) + 24) % 24; let i = 0; while (HORAS[i + 1][0] <= h) i++; const a = HORAS[i], b = HORAS[i + 1], k = (h - a[0]) / (b[0] - a[0]), c = j => a[j].clone().lerp(b[j], k), n = j => mist(a[j], b[j], k), ch = DIA.chuva, cinza = v => { const l = v.r * .3 + v.g * .5 + v.b * .2; return v.lerp(new Cor(l * .8, l * .86, l), ch * .75).multiplyScalar(1 - ch * .3); };
+  const h = ((DIA.hora % 24) + 24) % 24; let i = 0; while (HORAS[i + 1][0] <= h) i++; const a = HORAS[i], b = HORAS[i + 1], k = (h - a[0]) / (b[0] - a[0]), c = j => a[j].clone().lerp(b[j], k), n = j => mist(a[j], b[j], k), ch = DIA.chuva, cinza = v => { const l = v.r * .3 + v.g * .5 + v.b * .2; return v.lerp(new Cor(l * .8, l * .86, l), ch * .54).multiplyScalar(1 - ch * .22); };
   U.uHor.value.copy(cinza(c(1))); U.uZen.value.copy(cinza(c(2))); U.uCeu.value.copy(cinza(c(3))).multiplyScalar(1.75); U.uChao.value.copy(cinza(c(4))).multiplyScalar(1.7); const no = U.uNoite.value = n(7), f = n(6) * (1 - ch * .8); const cs = c(5); U.uSolCor.value.copy(cs).multiplyScalar(f * .4); sol.color.copy(cs); sol.intensity = f; if (DIA.raio > 0) { U.uCeu.value.addScalar(DIA.raio * 1.6); U.uHor.value.addScalar(DIA.raio * .7); }
   const lua = no > .5, ang = lua ? ((h + 24 - 18.5) % 24 / 11.5) * Math.PI : clamp((h - 5.3) / 13.6, .02, .98) * Math.PI; U.uSolDir.value.set(-Math.cos(ang), Math.max(.13, Math.sin(ang)) * (lua ? .8 : 1), .55).normalize(); cena.fog.color.copy(U.uHor.value).lerp(U.uZen.value, .3).lerp(U.uCeu.value, .15); cena.fog.density = .0075 + ch * .012 + no * .002; U.uMolhado.value = DIA.molhado || 0; U.uLamp.value = DIA.lampada = (DIA.apagao ? .02 : 1) * mist(.85, 1.3, no);
-  expo.value = mist(1.0, 1.42, no);
+  expo.value = mist(.89, 1.35, no);
 }
 // ---------- efeitos de imagem: oclusão, brilho, cor e vinheta ----------
 const expo = {value: 1.05}, FX = {dano: 0, veneno: 0, vel: 0, agua: 0, sangue: 0, borrao: 0};
@@ -89,7 +89,7 @@ const pDes = passe(`uniform sampler2D t;uniform vec2 px;void main(){vec3 c=textu
 const pSob = passe(`uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=vec3(0.);c+=texture2D(t,v+vec2(-px.x*2.,0.)).rgb+texture2D(t,v+vec2(px.x*2.,0.)).rgb+texture2D(t,v+vec2(0.,px.y*2.)).rgb+texture2D(t,v+vec2(0.,-px.y*2.)).rgb;c+=2.*(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb);gl_FragColor=vec4(c/12.*.85+texture2D(b,v).rgb,1.);}`, {t: tx(), b: tx(), px: {value: new THREE.Vector2()}});
 const pFim = passe(`uniform sampler2D t,ao,bl;uniform float ex,dano,ven,vel,T,agua,temAO,san;uniform vec2 px;
   vec3 aces(vec3 x){x*=.58;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-  vec3 le(vec2 u){vec3 c=texture2D(t,u).rgb;return c*(temAO>.5?mix(1.,texture2D(ao,u).x,.9):1.);}
+  vec3 le(vec2 u){vec3 c=texture2D(t,u).rgb;return c*(temAO>.5?mix(1.,texture2D(ao,u).x,.72):1.);}
   void main(){vec2 c=v-.5,u=v;if(agua>0.)u+=vec2(sin(v.y*18.+T*1.6),cos(v.x*16.+T*1.3))*.0035*agua;float r2=dot(c,c);float ab=(dano*.012+vel*.006)*r2*4.;vec3 k;
   #ifdef FXAA
   vec3 m=le(u);vec3 L=vec3(.3,.59,.11);float lM=dot(m,L)/(1.+dot(m,L)),a=0.,b=0.,d=0.,e=0.;vec3 A=le(u+vec2(-1.,-1.)*px*.5),B=le(u+vec2(1.,-1.)*px*.5),D=le(u+vec2(-1.,1.)*px*.5),E=le(u+vec2(1.,1.)*px*.5);a=dot(A,L)/(1.+dot(A,L));b=dot(B,L)/(1.+dot(B,L));d=dot(D,L)/(1.+dot(D,L));e=dot(E,L)/(1.+dot(E,L));float mi=min(lM,min(min(a,b),min(d,e))),ma=max(lM,max(max(a,b),max(d,e)));if(ma-mi>max(.03,ma*.1)){vec2 q=vec2(-((a+b)-(d+e)),(a+d)-(b+e));q=clamp(q/(min(abs(q.x),abs(q.y))+max((a+b+d+e)*.03,.004)),-6.,6.)*px;k=.5*(le(u+q*-.17)+le(u+q*.17));}else k=m;
@@ -98,8 +98,8 @@ const pFim = passe(`uniform sampler2D t,ao,bl;uniform float ex,dano,ven,vel,T,ag
   #endif
   if(ab>.0004){k.r=le(u+c*ab).r;k.b=le(u-c*ab).b;}
   if(vel>.05){vec3 s=k;for(int i=1;i<6;i++)s+=le(u-c*float(i)*.012*vel);k=mix(k,s/6.,smoothstep(.02,.2,r2));}
-  k+=texture2D(bl,u).rgb*.16;k*=ex;k=mix(k,k*vec3(.35,1.05,.92)+vec3(0.,.03,.03),agua*.65);k=aces(k);
-  float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.04);k=mix(k,k*k*(3.-2.*k),.08);k+=vec3(.012,.004,-.01)*(1.-l);k*=1.-r2*mix(.42,1.,agua);
+  k+=texture2D(bl,u).rgb*.085;k*=ex;k=mix(k,k*vec3(.35,1.05,.92)+vec3(0.,.03,.03),agua*.65);k=aces(k);
+  float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,.98);k=mix(k,k*k*(3.-2.*k),.08);k+=vec3(.012,.004,-.01)*(1.-l);k*=1.-r2*mix(.42,1.,agua);
   k=mix(k,vec3(.62,.01,.03)*(.4+l),clamp(dano*smoothstep(.05,.42,r2)*1.5,0.,.9));k=mix(k,vec3(.55,.85,.25)*(.35+l),ven*smoothstep(.02,.4,r2)*.8);k=mix(k,vec3(l*.9),san*.75);
   k=pow(k,vec3(1./2.2));k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+T)*43758.5)-.5)*.012;gl_FragColor=vec4(k,1.);}`, {t: tx(), ao: tx(), bl: tx(), ex: expo, dano: {value: 0}, ven: {value: 0}, vel: {value: 0}, T: U.uT, agua: {value: 0}, temAO: {value: 0}, san: {value: 0}, px: {value: new THREE.Vector2()}}, {FXAA: 1});
 // placa integrada ou celular já começa mais leve

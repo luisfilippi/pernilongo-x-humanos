@@ -2,7 +2,18 @@
 const solidos = [], mats = {}, carga = new THREE.TextureLoader(), texs = [];
 const tx2 = (n, cor) => { const t = carga.load('tex/' + n); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (cor) t.encoding = THREE.sRGBEncoding; t.anisotropy = CEL ? 2 : 8; texs.push(t); return t; };
 // material com textura; lado = metros que uma repetição cobre
-const texM = (n, lado, o = {}, extra = {}) => { const m = material({map: tx2(n + '.jpg', 1), normalMap: tx2(n + '_n.jpg'), normalScale: new THREE.Vector2(o.relevo || 1, o.relevo || 1), roughness: o.r ?? .8, vertexColors: !!o.vc, side: o.lados || 0}, 'mundo', extra); m.userData.lado = lado; return m; };
+function ladrilhos(nome){
+  const t=texC(128,1,1,(g,s)=>{
+    g.fillStyle='#ffebc7';g.fillRect(0,0,s,s);
+    const tons=nome==='caquinho'?['#efa682','#f8c39d']:['#ece5d0','#a6d9cd'];
+    for(let i=0;i<4;i++){
+      g.fillStyle=tons[i===0||i===3?0:1];
+      g.fillRect((i%2)*64+1,(i>>1)*64+1,62,62);
+    }
+  });
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+const texM = (n, lado, o = {}, extra = {}) => { const m = material({map: n==='caquinho' || n==='ladrilho' ? ladrilhos(n) : tx2(n + '.jpg', 1), normalMap:null, normalScale: new THREE.Vector2(o.relevo || 1, o.relevo || 1), roughness: Math.max(.62,o.r || .8), vertexColors: !!o.vc, side: o.lados || 0}, 'mundo', extra); m.userData.lado = lado; return m; };
 const VAR = 'diffuseColor.rgb*=.78+.42*rd(vMun*.55);';
 const taco = texM('taco', 1.7, {r: .38, relevo: .7}, {asp: 'roughnessFactor+=.25*rd(vMun*5.)-.1;'}), ladrilho = texM('ladrilho', 1.3, {r: .3, relevo: .5}, {asp: 'roughnessFactor+=.3*rd(vMun*3.)-.1;'}), caquinho = texM('caquinho', 1.5, {r: .45}), grama = texM('grama', 2.6, {r: .95}, {cor: VAR + 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.12,.6),smoothstep(.55,.85,rd(vMun*.33+7.)));'}), asfalto = texM('asfalto', 2.4, {r: .82}, {cor: VAR + 'diffuseColor.rgb*=1.-.35*smoothstep(.62,.7,rd(vMun*vec3(.8,1.,1.6)+3.));'}), calcada = texM('calcada', 1.75, {r: .7}), terra = texM('terra', 3, {r: .95}, {cor: VAR + 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.27,.07),.75*smoothstep(.56,.72,rd(vMun*.6+3.)));'});
 const mPar = texM('reboco', 2.2, {r: .92, vc: 1, relevo: .8}, {cor: 'float inf=smoothstep(.35,0.,vMun.y)*rd(vMun*vec3(4.,2.,4.));diffuseColor.rgb*=1.-.28*inf;diffuseColor.rgb*=1.-.13*smoothstep(.5,.9,rd(vMun*vec3(6.,.5,6.)))*smoothstep(1.2,2.8,vMun.y);'}), mMad = texM('madeira', 1.1, {r: .55, vc: 1, relevo: .8}), mAzu = texM('azulejo', .8, {r: .18, vc: 1, relevo: .7});
@@ -20,7 +31,7 @@ function gCaixa(w, h, d, b, seg = .55) { const P = [], N = [], I = [], H = [w / 
     for (let ax = 0; ax < 3; ax++) { const u = (ax + 1) % 3, v = (ax + 2) % 3; for (const s of [-1, 1]) for (const q of [-1, 1]) { const f = F[ax + ',' + s], g = F[u + ',' + q], n = f.nv, i = q > 0 ? f.nu : 0, j = s > 0 ? g.nv : 0; /* aresta ao longo de v */ for (let k = 0; k < n; k++) { const a = at(f, i, k), b2 = at(f, i, k + 1), c = at(g, k, j), d2 = at(g, k + 1, j); tri(a, b2, c); tri(b2, d2, c); } } }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const fx = F['0,' + sx], fy = F['1,' + sy], fz = F['2,' + sz]; tri(at(fx, sy > 0 ? fx.nu : 0, sz > 0 ? fx.nv : 0), at(fy, sz > 0 ? fy.nu : 0, sx > 0 ? fy.nv : 0), at(fz, sx > 0 ? fz.nu : 0, sy > 0 ? fz.nv : 0)); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; }
-const caixa = (x, y, z, w, h, d, c, solido = true, pai, b) => { if (solido) solidoB(x, y, z, w, h, d); const m = Math.min(w, h, d); return por(gCaixa(w, h, d, b ?? Math.min(.05, m * .28)), c, x, y, z, pai); };
+const caixa = (x, y, z, w, h, d, c, solido = true, pai, b) => { if (solido) solidoB(x, y, z, w, h, d); const m = Math.min(w, h, d); return por(gCaixa(w, h, d, b ?? Math.min(.094, m * .32)), c, x, y, z, pai); };
 const cil = (x, y, z, r1, r2, h, c, pai, n = 18) => por(new THREE.CylinderGeometry(r1, r2, h, r1 < .03 ? 5 : n, Math.max(1, Math.ceil(h / .6))), c, x, y, z, pai);
 const bola = (x, y, z, r, c, pai, sx = 1, sy = 1, sz = 1) => { const o = por(new THREE.SphereGeometry(r, r < .06 ? 8 : r < .2 ? 14 : 22, r < .06 ? 6 : r < .2 ? 10 : 15), c, x, y, z, pai); o.scale.set(sx, sy, sz); return o; };
 function solidoB(x, y, z, w, h, d) { x = X(x); solidos.push([x-w/2, y-h/2, z-d/2, x+w/2, y+h/2, z+d/2]); }
@@ -41,7 +52,141 @@ const mTelha = texM('telha', 0, {r: .8, vc: 1, lados: 2});
 const lisa = (cor, r = .3, mt = 0) => mat(cor, {roughness: r, metalness: mt}), FLOR = [], ARV = [];
 // plantas viram instâncias que balançam no vento
 const planta = (x, y, z, n, h, cor) => FLOR.push({x: X(x), y, z, n, h, cor});
-CASAS.forEach(casa => { OX = casa.ox; SX = casa.sx; const p = casa.p, sofa = casa.sofa, tA = k => casa.agua.includes(k);
+function varandaChibi(casa) {
+  const [verde,claro,rosa]=[['#268d89','#62cfb5','#ef5860'],['#b54d66','#ff9973','#edac37'],['#7053a1','#bb91df','#459d99']][CASAS.indexOf(casa)], nata='#fff0ce';
+  const p=(c,x,y,z,a,b=a,h=a,rz=0,rx=0)=>{
+    const o=por(new THREE.SphereGeometry(1,a<.12?6:10,a<.12?4:6),c,x,y,z);
+    o.scale.set(a,b,h);o.rotation.set(rx,0,rz*SX);
+  };
+  const b=(c,x,y,z,a,b,h,rz=0,rx=0)=>caixa(x,y,z,2*a,2*b,2*h,c,false,undefined,0).rotation.set(rx,0,rz*SX);
+    for(const x of [-6.4,-.9,3.3]){
+      for(const s of [-1,1]){
+        const j=x+s*.985;
+        b(verde,j,1.5,6.128,.188,.56,.052);
+        for(let i=0;i<7;i++) b(claro,j,1.03+i*.153,6.19,.151,.052,.036,0,.25);
+      }
+      b('#bd6251',x,.78,6.2,.85,.13,.16);
+      b('#ff9766',x,.88,6.2,.88,.057,.176);
+      for(let i=0;i<13;i++){
+        const a=x+(i-6)*.124,y=.957+.04*Math.sin(i*9);
+        p(i%2?'#398053':'#7abb50',a,y,6.3,.116,.116,.106);
+        if(i%2)continue;
+        for(let j=0;j<5;j++){
+          const t=j*1.2566;
+          p([rosa,'#fff6dd','#ff9378'][i%3],a+.059*Math.sin(t),y+.076+.059*Math.cos(t),6.4,.044);
+        }
+        p('#ffbc2a',a,y+.076,6.43,.043);
+      }
+      for(let i=-4;i<=4;i++){
+        const c=i%2?nata:rosa;
+        b(c,x+i*.216,2.26,6.34,.109,.045,.34,0,.36);
+        p(c,x+i*.216,2.12,6.645,.116,.112,.065);
+      }
+    }
+    for(let i=0;i<59;i++)p(i%2?'#e16c51':'#cd5340',-8.41+i*.29,2.979,6.39,.171,.134,.36,0,.258);
+    for(const s of [-1,1]){
+      b(verde,-3.5+s*.652,1.1,6.129,.06,1.1,.056);
+      const x=-3.5+s*1.04;
+      p('#c75d4d',x,.21,6.45,.251,.262,.251);
+      p('#fa8766',x,.337,6.45,.27,.081,.27);
+      for(let i=-2;i<=2;i++)p(i%2?'#499d66':'#8cbd54',x+i*.103,.57,6.45+.06*Math.sin(i*5),.1,.34-.037*Math.abs(i),.125,-i*.41);
+    }
+    b(verde,-3.5,2.201,6.13,.72,.065,.059);
+    b('#9d5340',-3.5,2.47,6.15,.44,.147,.064);
+    for(const s of [-1,1]) p('#9d5340',-3.5+s*.44,2.47,6.15,.14,.147,.064);
+    for(let i=0;i<5;i++)p(nata,-3.5+.086*Math.sin(i*1.257),2.47+.086*Math.cos(i*1.257),6.23,.057);
+    p('#ffa82f',-3.5,2.47,6.267,.064);
+    p(verde,-3.5,.014,6.62,.75,.014,.392);
+    p(claro,-3.5,.024,6.62,.67,.014,.331);
+    for(let i=-2;i<=2;i++)p(nata,-3.5+.19*i,.039,6.62,.045,.008,.045);
+}
+
+function interiores(casa) {
+  const menta='#53b6a4',mel='#ffc450',creme='#fff0ce',rosa='#e75464',lilas='#8363b0';
+  const detalhe=(x,y,z,w,h,d,c)=>caixa(x,y,z,w,h,d,c,false);
+  // Sofá capitonê e almofadas com orelhas.
+  for(let i=-1;i<=1;i++){
+    const x=-6.4+i*.69;
+    bola(x,.49,4.58,.38,casa.sofa[0],cena,1,.29,1.02);
+    bola(x,.8,4.99,.39,casa.sofa[0],cena,1,.95,.38);
+    bola(x,.85,4.84,.048,casa.sofa[1]);
+    if(!i)continue;
+    for(const s of [-1,1]){
+      bola(x+s*.12,.928,4.59,.078,mel);
+      bola(x+s*.058,.77,4.423,.023,'#432744');
+    }
+    bola(x,.757,4.57,.215,mel,cena,1,.96,.69);
+    bola(x,.71,4.416,.021,rosa);
+  }
+  // Quadros de pôr do sol e estante.
+  for(let i=0;i<3;i++){
+    const z=1.1+i*1.63;
+    detalhe(-7.89,1.66,z,.055,.93,1.18,creme);
+    detalhe(-7.85,1.66,z,.035,.81,1.06,[menta,lilas,rosa][i]);
+    bola(-7.824,1.81,z-.17,.15,mel,cena,.1,1,1);
+    for(const s of [-1,1])bola(-7.81,1.43,z+.193*s,.28,s<0?'#2f7f86':'#87bc66',cena,.12,.59,1.13);
+  }
+  for(let i=0;i<3;i++)detalhe(.51,.24+i*.55,1,.21,.05,1.24,creme);
+  for(let i=0;i<4;i++){
+    const z=.8+i*1.04;
+    detalhe(7.278,.456,z,.053,.744,.97,i===1?'#463747':menta);
+    detalhe(7.237,.68,z,.052,.057,.36,mel);
+    detalhe(7.737,1.89,z,.36,.71,.94,creme);
+    bola(7.547,1.67,z+.266,.055,rosa);
+  }
+  for(const s of [-1,1]){
+    cil(3.4+.54*s,.805,1.35,.19,.18,.028,menta);
+    cil(3.4+.54*s,.824,1.35,.151,.15,.018,creme);
+    cil(3.4+.54*s,.865,1.02,.064,.055,.149,rosa);
+    bola(-6.6+.44*s,.734,-5.52,.351,creme,cena,1.07,.38,.63);
+    bola(-6.6+.394*s,1.11,-5.813,.375,casa.colcha,cena,1.15,1,.32);
+    detalhe(-2.7+.46*s,1.12,-5.269,.83,2.01,.04,casa.colcha);
+    bola(-2.7+.15*s,1.1,-5.224,.066,mel);
+    detalhe(1.55+s*.145,1.637,.96,.131,.143,.032,s<0?rosa:mel);
+  }
+  for(let i=0;i<5;i++)bola(-7.26+i*.33,.66,-4.39,.15,creme,cena,.65,.21,.65);
+  for(let i=0;i<3;i++){
+    cil(1.5+i*.175,.68,-5.792,.053,.063,.23,[menta,rosa,mel][i]);
+    bola(7.45,.96+i*.094,-5.5,.25,[rosa,creme,menta][i],cena,1.16,.27,.78);
+  }
+  // Jardim vertical e bandeirinhas acima das passagens.
+  for(let i=0;i<24;i++){
+    const x=-7.51+i*.65,y=1.65+.13*Math.cos(i*.83);
+    detalhe(x,y,14.93,.58,.054,.04,creme);
+    if(Math.abs(x+3.2)>1.2)por(new THREE.ConeGeometry(.173,.284,4),[rosa,menta,mel,lilas][i%4],x,y-.146,14.88).rotation.z=Math.PI;
+    if(i%3===0)planta(-7.71,.06,6.65+i*.32,5,.51,i%2?creme:rosa);
+  }
+}
+function vidaNoBairro(){
+  const cores=['#eb6381','#ffe6b0','#4dbaab','#ef9446','#9883c8'];
+  for(let i=0;i<22;i++){
+    const x=15.74+i*.5;
+    bola(x,2.455,21.97,.26,i%2?cores[1]:cores[0],cena,1,.54,.56);
+    if(i%2===0)bola(x,2.12+.12*Math.cos(i),23.25,.123,lum(cores[i%5]));
+  }
+  for(let i=0;i<15;i++){
+    const x=15+i*.92;
+    caixa(x,1.96,32.854,.85,.06,.24,'#8a5535',false);
+    cil(x,2.135,32.78,.056,.066,.302,cores[i%5]);
+    cil(x,2.32,32.78,.025,.03,.101,cores[i%5]);
+  }
+  for(let i=0;i<38;i++){
+    const x=-28.8+i*1.54;
+    bola(x,1.07,47.91,.68,cores[i%5],cena,1.2,.54+(i%4)*.23,.147);
+    if(i%2)planta(x,0,47.47,6,.5+i%3*.2,cores[(i+2)%5]);
+    if(i<10)planta(-29.55,0,23+i*2.15,8,.73,cores[i%5]);
+  }
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12,x=Math.cos(a)*3.68,z=32+Math.sin(a)*3.68;
+    if(Math.abs(x)>1.1&&Math.abs(z-32)>1.32)planta(x,0,z,5,.39,cores[i%5]);
+  }
+  for(const x of [-3.2,3.2,-1.8]) {
+    const z=x< -2?29:x>0?29.2:39.6;
+    bola(x,.475,z,.674,cores[x>0?0:2],cena,1,.075,.29);
+  }
+}
+
+CASAS.forEach(casa => { OX = casa.ox; SX = casa.sx; varandaChibi(casa); interiores(casa); const p = casa.p, sofa = casa.sofa, tA = k => casa.agua.includes(k);
 piso(-8, 1, 0, 6, taco, .001); piso(-8, -1, -6, 0, taco, .001); piso(1, 8, 0, 6, ladrilho, .001); piso(-1, 3, -6, 0, ladrilho, .001); piso(3, 8, -6, 0, ladrilho, .001);
 piso(-8, 8, 6, 9.2, caquinho); piso(-8, 8, 9.2, 15, grama); 
 
@@ -124,7 +269,7 @@ for (let i = 0; i < 0; i++) { const x = -13 - (i * 7.3 % 16), z = 24 + (i * 5.7 
 [[9.2, 11, '#3f8a45'], [9.9, 11.2, '#e2513a'], [-9.2, 3, '#3f74c4']].forEach(([x, z, c]) => { cil(x, .4, z, .28, .23, .8, c); cil(x, .83, z, .31, .31, .07, c); solido(x, .42, z, .5, .85, .5); }); caixa(10.2, .12, 1.5, .55, .24, .42, '#a9793f'); for (let i = 0; i < 6; i++) cil(10 + i % 3 * .2, .3, 1.38 + (i / 3 | 0) * .24, .045, .055, .3, i % 2 ? '#3f8a45' : '#7a4a20', cena, 8); caixa(-10.4, .3, -3, 1.4, .6, .9, '#8a5535');
 // muro do fim do mapa e morro ao fundo
 parede('x', -7.1, -30, 30, '#f0c8a0', [], 2.2); parede('z', -30.1, -7, 48, '#f0c8a0', [], 2.2); parede('z', 30.1, -7, 48, '#f0c8a0', [], 2.2); parede('x', 48.1, -30, 30, '#f0c8a0', [], 2.2); caixa(9.4, 1, 15, 2.6, 2, .12, '#a8794c'); caixa(-10, 1, 15, .5, 2, .12, '#a8794c');
-{ const cs = ['#d9785a', '#e8b25a', '#6fa8b8', '#c98aa0', '#9bb87a', '#d8c9a8']; for (let i = 0; i < 90; i++) { const a = i * 2.399, r = 44 + (i * 7 % 19), x = Math.cos(a) * r * 1.15, z = 20 + Math.sin(a) * r * 1.05; if (Math.abs(x) < 34 && z > -11 && z < 52) continue; const y = Math.max(0, (r - 44) * .55), l = 3 + i % 4, h = 2.6 + i % 3 * 1.3; caixa(x, y + h / 2 - .4, z, l, h + 1.5, l, cs[i % 6], false); for (let k = 0; k < 2; k++) { const u = new V3(-x, 0, 20 - z).normalize(); const w = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + Math.sign(-x) * (l / 2 + .03), y + h * .55, z + (k - .5) * l * .5, cena, false); w.rotation.y = Math.sign(-x) * Math.PI / 2; const w2 = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + (k - .5) * l * .5, y + h * .55, z + Math.sign(20 - z) * (l / 2 + .03), cena, false); w2.rotation.y = 20 - z > 0 ? 0 : Math.PI; } } for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; bola(Math.cos(a) * 74, -4, 20 + Math.sin(a) * 70, 18, i % 2 ? '#7cb860' : '#5fa268', cena, 1.2, .8 + i % 3 * .2, 1); } }
+{ const cs = ['#d9785a', '#e8b25a', '#6fa8b8', '#c98aa0', '#9bb87a', '#d8c9a8']; for (let i = 0; i < 90; i++) { const a = i * 2.399, r = 44 + (i * 7 % 19), x = Math.cos(a) * r * 1.15, z = 20 + Math.sin(a) * r * 1.05; if (Math.abs(x) < 34 && z > -11 && z < 52) continue; const y = Math.max(0, (r - 44) * .55), l = 3 + i % 4, h = 2.6 + i % 3 * 1.3; caixa(x, y + h / 2 - .4, z, l, h + 1.5, l, cs[i % 6], false); caixa(x,y+h+.42,z,l+.32,.26,l+.32,i%2?"#da6c56":"#faf0cf",false); if(i%3===0)cil(x,y+h+.89,z,.54,.47,.75,"#4a86be",cena,10); for (let k = 0; k < 2; k++) { const u = new V3(-x, 0, 20 - z).normalize(); const w = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + Math.sign(-x) * (l / 2 + .03), y + h * .55, z + (k - .5) * l * .5, cena, false); w.rotation.y = Math.sign(-x) * Math.PI / 2; const w2 = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + (k - .5) * l * .5, y + h * .55, z + Math.sign(20 - z) * (l / 2 + .03), cena, false); w2.rotation.y = 20 - z > 0 ? 0 : Math.PI; } } for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; bola(Math.cos(a) * 74, -4, 20 + Math.sin(a) * 70, 18, i % 2 ? '#7cb860' : '#5fa268', cena, 1.2, .8 + i % 3 * .2, 1); } }
 
 // água com ondas, reflexo do céu e pingos de chuva
 const matAgua = new THREE.ShaderMaterial({transparent: true, fog: false, uniforms: {...U, uLzA: {value: new THREE.Vector4(1, 0, 0, 0)}}, vertexShader: 'varying vec3 m;varying vec2 q;void main(){q=position.xy;vec4 w=modelMatrix*vec4(position,1.);m=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 m;varying vec2 q;uniform vec3 uHor,uZen,uSolDir,uSolCor,uCeu;uniform float uT,uMolhado,uNoite;${RUIDO}
@@ -137,6 +282,7 @@ ZAPS.forEach(Z => { const d = Z.inv ? 1 : -1; caixa(Z.x, Z.y, Z.z + d * .06, .4,
 const chamas = VELAS.map(V => { cil(V.x, .82, V.z, .07, .07, .12, '#ffe27a'); LAMP.push([V.x, 1.3, V.z, '#ff9d4a', .7]); return din(bola(V.x, .93, V.z, .03, lum('#ffb84a'), cena, 1, 2, 1)); });
 VENTS.forEach(V => { cil(V.x, .03, V.z, .22, .24, .06, '#2f7f86'); cil(V.x, .62, V.z, .025, .025, 1.2, '#dde5e8'); solido(V.x, .6, V.z, .15, 1.3, .15); const g = din(new THREE.Group()); g.position.set(V.x, V.y, V.z); cena.add(g); por(new THREE.TorusGeometry(.27, .015, 6, 28), '#dde5e8', 0, 0, .06, g); bola(0, 0, 0, .08, '#2f7f86', g); const h = new THREE.Group(); h.position.z = .06; g.add(h); for (let i = 0; i < 4; i++) { const b = por(new THREE.BoxGeometry(.1, .23, .01), '#8fd3d0', Math.sin(i * 1.571) * .13, Math.cos(i * 1.571) * .13, 0, h, false); b.rotation.z = -i * 1.571; } V.cab = g; V.hel = h; });
 
+vidaNoBairro();
 const LUZ = {ok: false, sonda: null, nx: 62, ny: 8, nz: 57, x0: -31, y0: .3, z0: -8, dy: .85};
 // ---------- fusão: junta as peças por material e quadra; a ordem é fixa porque luz.json segue a mesma ordem ----------
 const MALHAS = []; let NV = 0;
