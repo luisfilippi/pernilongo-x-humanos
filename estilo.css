@@ -105,3 +105,19 @@ button:disabled{filter:saturate(.35) brightness(.75);cursor:wait}
 @media(orientation:portrait){.cel #barras{top:70px}.cel #missoes{top:172px}.cel #evento{top:262px;max-width:90vw;width:max-content}.cel #aviso{top:330px;width:88vw}.cel #feed{display:none}.cel #acao{top:52%;max-width:88vw}.cel #armas{bottom:calc(246px*var(--b,1))}.cel #topo{flex-direction:column;top:calc(max(10px,env(safe-area-inset-top)) + 0px)}.cel #oferta{top:300px;width:92vw;justify-content:center}.cel #oferta button{width:30%}#dicas p:last-child{top:38%}.cel #objetivo{max-width:42vw}.cel #passivas{top:150px}}
 @media(orientation:landscape) and (max-height:470px){.cel #menu section{width:min(700px,100%);padding-top:12px;padding-bottom:12px}.cel h1{font-size:44px}.cel h1 span{display:inline}.cel .sub{font-size:15px;margin:6px 0 8px}.cel .lados{margin:8px 0}.cel .lados button{min-height:72px;padding:11px 14px}.cel #missoes{left:162px;top:52px;width:200px}.cel #aviso{top:26%}}
 @media(prefers-reduced-motion:reduce){#botoes .p.pode,#botoes .urge{animation:none;outline:5px solid #c9f55a77}}
+
+/* Goiaba, hortelã e creme */
+#hud{--noite:#392d50e8;--lima:#ffe07e;text-shadow:0 1px 2px #35264680}
+#hud :is(#placar,#objetivo,#hora,#missoes div,#armas div,.barra,#mapa){
+  box-shadow:0 3px 0 #42294677,0 0 0 2px #fff2cd;
+  border-radius:18px
+}
+#objetivo{background:var(--noite);padding:7px 16px;color:#ffda75}
+#objetivo small{color:#fff9ec}
+#placar{background:var(--noite);padding:10px 14px}
+#placar h3{color:#ffda75;opacity:1}
+#missoes{gap:7px}
+#missoes div{background:#fff4da;color:#493356;text-shadow:none}
+#missoes div:before{content:'✿';color:#dc4b62;margin-right:6px}
+#armas .on{background:#117d79}
+@media(min-width:960px){#lado{width:184px}#barras{gap:8px}}
