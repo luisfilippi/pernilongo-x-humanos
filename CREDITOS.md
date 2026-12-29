@@ -9,7 +9,7 @@ Quatro composições instrumentais originais para o bairro, em laços de oito co
 | noite.mp3 | Luz de janela | 80 |
 | perigo.mp3 | Lá vem o chinelo | 144 |
 
-Amostras de notas e percussão da [Versilian Community Sample Library – VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios e colaboradores, [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). As notas foram afinadas, recortadas e mixadas com caudas sobrepostas ao início do compasso. Não há osciladores na música. Os efeitos sonoros interativos originais do jogo continuam em som.js.
+Amostras de notas e percussão da [Versilian Studios Chamber Orchestra 2 – Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios e colaboradores, [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). As notas foram afinadas, recortadas e mixadas com caudas sobrepostas ao início do compasso. Não há osciladores na música. Os efeitos sonoros interativos originais do jogo continuam em som.js.
 
 - [Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav)
 - [Keys/Upright Nr1/UR1_C3_mf_RR1.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Keys/Upright%20Nr1/UR1_C3_mf_RR1.wav)

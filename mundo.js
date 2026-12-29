@@ -129,10 +129,10 @@ function interiores(casa) {
   for(let i=0;i<3;i++)detalhe(.51,.24+i*.55,1,.21,.05,1.24,creme);
   for(let i=0;i<4;i++){
     const z=.8+i*1.04;
-    detalhe(7.278,.456,z,.053,.744,.97,i===1?'#463747':menta);
-    detalhe(7.237,.68,z,.052,.057,.36,mel);
-    detalhe(7.737,1.89,z,.36,.71,.94,creme);
-    bola(7.547,1.67,z+.266,.055,rosa);
+    detalhe(7.206,.456,z,.075,.744,.97,i===1?'#463747':menta);
+    detalhe(7.157,.68,z,.052,.057,.36,mel);
+    detalhe(7.737,1.99,z,.36,.71,.94,creme);
+    bola(7.547,1.78,z+.266,.055,rosa);
   }
   for(const s of [-1,1]){
     cil(3.4+.54*s,.805,1.35,.19,.18,.028,menta);
@@ -169,6 +169,22 @@ function vidaNoBairro(){
     caixa(x,1.96,32.854,.85,.06,.24,'#8a5535',false);
     cil(x,2.135,32.78,.056,.066,.302,cores[i%5]);
     cil(x,2.32,32.78,.025,.03,.101,cores[i%5]);
+  }
+  // Quadro do balcão, guirlanda e bancos do bar.
+  caixa(22,1.42,32.83,3.1,.93,.09,'#8a5535',false);
+  caixa(22,1.42,32.77,2.96,.81,.05,'#254955',false);
+  for(let i=0;i<3;i++){
+    const z=25.34+i*1.67;
+    cil(26.26,.31,z,.042,.125,.61,'#553758',cena,9);
+    cil(26.26,.62,z,.235,.226,.085,cores[i],cena,14);
+    bola(20.94+i*1.06,1.45,32.73,.224,cores[i],cena,1,.89,.18);
+    bola(20.97+i*1.06,1.69,32.72,.086,'#7cc169',cena,1.4,.57,.25);
+  }
+  for(let i=0;i<16;i++){
+    const y=2.574+.15*Math.cos(i*.77);
+    const x=15.52+i*.85;
+    caixa(x,y,32.79,.886,.022,.025,'#693b49',false,undefined,0);
+    por(new THREE.ConeGeometry(.191,.339,4),cores[(i+2)%5],x,y-.157,32.72).rotation.z=Math.PI;
   }
   for(let i=0;i<38;i++){
     const x=-28.8+i*1.54;
@@ -269,7 +285,16 @@ for (let i = 0; i < 0; i++) { const x = -13 - (i * 7.3 % 16), z = 24 + (i * 5.7 
 [[9.2, 11, '#3f8a45'], [9.9, 11.2, '#e2513a'], [-9.2, 3, '#3f74c4']].forEach(([x, z, c]) => { cil(x, .4, z, .28, .23, .8, c); cil(x, .83, z, .31, .31, .07, c); solido(x, .42, z, .5, .85, .5); }); caixa(10.2, .12, 1.5, .55, .24, .42, '#a9793f'); for (let i = 0; i < 6; i++) cil(10 + i % 3 * .2, .3, 1.38 + (i / 3 | 0) * .24, .045, .055, .3, i % 2 ? '#3f8a45' : '#7a4a20', cena, 8); caixa(-10.4, .3, -3, 1.4, .6, .9, '#8a5535');
 // muro do fim do mapa e morro ao fundo
 parede('x', -7.1, -30, 30, '#f0c8a0', [], 2.2); parede('z', -30.1, -7, 48, '#f0c8a0', [], 2.2); parede('z', 30.1, -7, 48, '#f0c8a0', [], 2.2); parede('x', 48.1, -30, 30, '#f0c8a0', [], 2.2); caixa(9.4, 1, 15, 2.6, 2, .12, '#a8794c'); caixa(-10, 1, 15, .5, 2, .12, '#a8794c');
-{ const cs = ['#d9785a', '#e8b25a', '#6fa8b8', '#c98aa0', '#9bb87a', '#d8c9a8']; for (let i = 0; i < 90; i++) { const a = i * 2.399, r = 44 + (i * 7 % 19), x = Math.cos(a) * r * 1.15, z = 20 + Math.sin(a) * r * 1.05; if (Math.abs(x) < 34 && z > -11 && z < 52) continue; const y = Math.max(0, (r - 44) * .55), l = 3 + i % 4, h = 2.6 + i % 3 * 1.3; caixa(x, y + h / 2 - .4, z, l, h + 1.5, l, cs[i % 6], false); caixa(x,y+h+.42,z,l+.32,.26,l+.32,i%2?"#da6c56":"#faf0cf",false); if(i%3===0)cil(x,y+h+.89,z,.54,.47,.75,"#4a86be",cena,10); for (let k = 0; k < 2; k++) { const u = new V3(-x, 0, 20 - z).normalize(); const w = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + Math.sign(-x) * (l / 2 + .03), y + h * .55, z + (k - .5) * l * .5, cena, false); w.rotation.y = Math.sign(-x) * Math.PI / 2; const w2 = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + (k - .5) * l * .5, y + h * .55, z + Math.sign(20 - z) * (l / 2 + .03), cena, false); w2.rotation.y = 20 - z > 0 ? 0 : Math.PI; } } for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; bola(Math.cos(a) * 74, -4, 20 + Math.sin(a) * 70, 18, i % 2 ? '#7cb860' : '#5fa268', cena, 1.2, .8 + i % 3 * .2, 1); } }
+{ const cs = ['#d9785a', '#e8b25a', '#6fa8b8', '#c98aa0', '#9bb87a', '#d8c9a8']; for (let i = 0; i < 90; i++) { const a = i * 2.399, r = 44 + (i * 7 % 19), x = Math.cos(a) * r * 1.15, z = 20 + Math.sin(a) * r * 1.05; if (Math.abs(x) < 34 && z > -11 && z < 52) continue; const y = Math.max(0, (r - 44) * .55), l = 3 + i % 4, h = 2.6 + i % 3 * 1.3; const altura=y+h+.35;
+    por(new THREE.BoxGeometry(l,altura+.4,l),cs[i%6],x,(altura-.4)/2,z,cena,false);
+    for(let andar=y+h*.55-2.04;andar>1.1;andar-=2.04){
+      const frente=Math.sign(20-z);
+      for(const s of [-1,1]){
+        por(new THREE.BoxGeometry(.83,1.04,.13),i%3?'#396582':'#fff1b4',x+s*l*.247,andar,z+frente*l/2,cena,false);
+        por(new THREE.BoxGeometry(.13,1.04,.83),'#37617c',x-Math.sign(x)*l/2,andar,z+s*l*.247,cena,false);
+      }
+    }
+     caixa(x,y+h+.42,z,l+.32,.26,l+.32,i%2?"#da6c56":"#faf0cf",false); if(i%3===0)cil(x,y+h+.89,z,.54,.47,.75,"#4a86be",cena,10); for (let k = 0; k < 2; k++) { const u = new V3(-x, 0, 20 - z).normalize(); const w = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + Math.sign(-x) * (l / 2 + .03), y + h * .55, z + (k - .5) * l * .5, cena, false); w.rotation.y = Math.sign(-x) * Math.PI / 2; const w2 = por(new THREE.PlaneGeometry(.7, .8), lum(i % 3 ? '#ffd890' : '#9fd8e8'), x + (k - .5) * l * .5, y + h * .55, z + Math.sign(20 - z) * (l / 2 + .03), cena, false); w2.rotation.y = 20 - z > 0 ? 0 : Math.PI; } } for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; bola(Math.cos(a) * 74, -4, 20 + Math.sin(a) * 70, 18, i % 2 ? '#7cb860' : '#5fa268', cena, 1.2, .8 + i % 3 * .2, 1); } }
 
 // água com ondas, reflexo do céu e pingos de chuva
 const matAgua = new THREE.ShaderMaterial({transparent: true, fog: false, uniforms: {...U, uLzA: {value: new THREE.Vector4(1, 0, 0, 0)}}, vertexShader: 'varying vec3 m;varying vec2 q;void main(){q=position.xy;vec4 w=modelMatrix*vec4(position,1.);m=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 m;varying vec2 q;uniform vec3 uHor,uZen,uSolDir,uSolCor,uCeu;uniform float uT,uMolhado,uNoite;${RUIDO}
