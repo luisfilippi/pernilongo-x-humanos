@@ -121,3 +121,78 @@ button:disabled{filter:saturate(.35) brightness(.75);cursor:wait}
 #missoes div:before{content:'✿';color:#dc4b62;margin-right:6px}
 #armas .on{background:#117d79}
 @media(min-width:960px){#lado{width:184px}#barras{gap:8px}}
+
+/* Vila do Zum */
+:root{--barro:#dc4863;--barro2:#9e304e;--tinta:#382446;--creme:#fff6dc;--lima:#ffe286;--noite:#38274aec}
+#menu{background:linear-gradient(90deg,#321b425e,transparent 72%);padding:clamp(12px,4vw,68px);align-items:flex-start}
+#menu section,.cel #menu section,#painel section{padding:24px 26px;background:#fff5db;color:var(--tinta);border:4px solid white;border-radius:36px;box-shadow:0 8px #d3956a,0 19px 38px #37193952}
+#menu section,.cel #menu section{width:min(446px,46vw);margin:auto 0}
+.faixa,.escolha{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:900}
+.faixa{color:#a73151}
+.faixa button,.escolha button{background:#46305a;color:#fff5db;border-radius:40px;padding:8px 14px;font-size:13px}
+#menu h1{font-size:clamp(33px,4.7vw,60px);letter-spacing:-.045em;color:#de465b;text-shadow:0 3px #ffb26e;margin:13px 0;font-weight:900;line-height:1.04}
+#menu h1 span{font-size:.76em;color:#116f74;text-shadow:0 3px #86d6be;letter-spacing:-.025em}
+.sub{font-size:15px;margin:10px 0}
+.campos input{background:white;border:2px solid #eacfa9;border-radius:16px;color:#382446;height:42px}
+.escolha{margin:14px 0;background:#f9dfba;border-radius:28px;padding:4px;gap:4px}
+.escolha button{font:900 26px/1 system-ui;width:39px;height:39px;padding:0}
+#figurino{text-align:center}
+#menu .lados button{border-radius:22px;padding:14px;color:white;min-height:108px;gap:7px}
+#menu .lados b{font-size:19px;font-weight:900}
+#menu .lados button+button{background:#137e80;box-shadow:0 6px #145467}
+#menu .lados span{font-size:13px}
+#carrega{color:white}#rede{margin:14px 0 3px;font-size:13px;color:#684e69}
+#menu summary{color:#116f74}#ajuda kbd{background:#f7dfbe}
+#painel h2{color:#ae3151;text-shadow:0 2px #ffb78d;font-weight:900}
+#painel button,#oferta button{color:#fff8e4;border-radius:20px}
+#painel .acoes button{background:#493358;box-shadow:0 4px #261937}
+#painel .acoes button:first-child,#painel .cartas button:nth-child(even){background:#147c7c;box-shadow:0 5px #115361}
+#painel .cartas button{border:3px solid #fff;transition:transform .2s}
+#painel .cartas button:hover{transform:translateY(-4px)}
+#painel .cartas .ic{border-radius:50%;background:#39275180}
+#botoes button:not(.p):not(.urge),#topo button{background:#432c56ed;border:2px solid #ffedc6;box-shadow:0 3px #24183799}
+#topo button{border-radius:50%}
+#botoes button.p{background:#de4965;border-color:#fff6da}
+#hud .barra{background:#342245}#hud .barra i{box-shadow:inset 0 5px #ffffff3b}
+#hud #missoes div.ok{background:#bfeec7;color:#21493a}
+#hud #hora{padding:3px}
+.cel #objetivo{padding:4px 9px}
+@media(max-width:760px) and (orientation:portrait){
+ #menu{padding:8px 10px 20px;background:linear-gradient(transparent 24%,#56315a77)}
+ #menu section,.cel #menu section{width:100%;margin:auto auto 0;padding:14px 16px;border-radius:26px}
+ #menu h1{font-size:clamp(26px,7.4vw,38px);margin:9px 0}
+ #menu h1 span{display:inline}
+ .sub{display:none}
+ .escolha{margin:10px 0}
+ #menu .lados{gap:8px;margin:10px 0}
+ #menu .lados button{padding:11px;min-height:88px}
+ #menu .lados b{font-size:16px}
+ #menu .lados span{font-size:12px}
+ .cel #objetivo{font-size:13px}
+ .cel #objetivo small{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:575px){
+ #menu{padding:8px 14px 16px}
+ #menu section,.cel #menu section{padding:9px 15px;width:min(420px,52vw);border-radius:24px}
+ #menu h1{font-size:28px;margin:5px 0}#menu h1 span{display:inline}
+ #menu .sub{display:none}.campos input{height:32px;margin:0}
+ .faixa button{padding:6px 10px}.escolha{margin:7px 0;padding:2px}
+ .escolha button{height:30px;width:34px}
+ #menu .lados{margin:7px 0}
+ #menu .lados button{min-height:68px;padding:8px 12px;gap:3px}
+ #menu .lados b{font-size:16px}#menu .lados span{font-size:12px}
+ #rede{margin:10px 0 0;font-size:12px}summary{padding:4px}
+ .cel #objetivo{font-size:12px;line-height:1.08}.cel #objetivo small{font-size:11px}
+}
+
+@media(orientation:landscape) and (max-height:470px){
+ .cel #evento{left:46%;width:max-content;max-width:34vw;font-size:14px;padding:6px 12px}
+ .cel #evento small{font-size:11px}
+ .cel #missoes{top:70px;font-size:12px}
+ .cel #acao{top:47%}
+}
+@media(orientation:portrait){
+ .cel #evento{top:306px;bottom:auto}
+ .cel #aviso{top:385px}
+ .cel #missoes{font-size:12px}
+}

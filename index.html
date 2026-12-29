@@ -39,12 +39,14 @@
 </div>
 <main id="menu">
   <section>
+    <div class="faixa"><span>✿ Vila do Zum</span><button type="button" data-musica>♫ Música ligada</button></div>
     <h1>Pernilongo <span>x Humanos</span></h1>
-    <p class="sub">Nasça na água parada, beba sangue, bote ovos e reencarne mais forte. Ou pegue o chinelo e acabe com a linhagem dos outros.</p>
+    <p class="sub">Escolha seu lado e entre na brincadeira!</p>
     <div class="campos">
       <label>Seu nome<input id="nome" maxlength="14" autocomplete="off" spellcheck="false"></label>
       <label>Sala<input id="sala" maxlength="16" autocomplete="off" spellcheck="false"></label>
     </div>
+    <div class="escolha"><button id="anterior" aria-label="Morador anterior">‹</button><span id="figurino" aria-live="polite"></span><button id="proximo" aria-label="Próximo morador">›</button></div>
     <div class="lados">
       <button id="jogarM" disabled><b>Ser mosquito</b><span id="linhaM"></span></button>
       <button id="jogarH" disabled><b>Ser humano</b><span id="linhaH"></span></button>
@@ -68,6 +70,7 @@
 <script src="rede.js"></script>
 <script src="inimigos.js"></script>
 <script src="bots.js"></script>
+<script src="trilha.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>
