@@ -312,3 +312,5 @@ if __name__ == '__main__':
     for n, f in todos.items():
         if not so or n in so: r[n] = f().gera()
     json.dump(list(r.values()), open(arq, 'w'), separators=(',', ':')); print(os.path.getsize(arq)//1024, 'KB')
+    with open(os.path.join(os.path.dirname(arq), 'ossos.json'), 'w', encoding='utf-8') as destino:
+        json.dump([{'n': d['n'], 'ossos': d['ossos']} for d in r.values()], destino, separators=(',', ':'))

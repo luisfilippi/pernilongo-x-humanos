@@ -27,9 +27,31 @@ function animaLarva(g, t, f = 1, dir = 0) { const o = g.userData.o; for (let i =
 function modeloHumano(cor) { const g = novoAtor(GENTE[cor % 8]), u = g.userData; morador(u,cor); u.ferr = [raquete(), latinha(), chinelo()]; const mao = u.o.mD; u.ferr.forEach((f, i) => { f.visible = false; mao.add(f); f.scale.setScalar(i === 0 ? 1.15 : 1.25); }); u.ferr[0].position.set(.03, -.06, -.02); u.ferr[0].rotation.set(-1.2, 0, 0); u.ferr[1].position.set(.02, -.05, -.1); u.ferr[2].position.set(.02, -.06, -.08); u.ferr[2].rotation.set(0, 0, .3); u.alt = ALT_H[cor % 8]; cena.add(g); return g; }
 const PM = {}; const pMat = (c, o) => { const k = c + JSON.stringify(o || 0); return PM[k] || (PM[k] = new THREE.MeshStandardMaterial({color: c, roughness: .5, ...o})); };
 function peca(g, c, x, y, z, pai, o) { const m = new THREE.Mesh(g, pMat(c, o)); m.position.set(x, y, z); m.castShadow = true; pai.add(m); return m; }
-function raquete() { const g = new THREE.Group(); peca(new THREE.CapsuleGeometry(.026, .2, 4, 10), '#ffd22e', 0, 0, 0, g); peca(new THREE.CylinderGeometry(.014, .02, .12, 8), '#e8402f', 0, .15, 0, g); const a = peca(new THREE.TorusGeometry(.13, .017, 10, 30), '#e8402f', 0, .34, 0, g); a.scale.y = 1.22; const p = []; for (let i = -4; i <= 4; i++) { const k = i * .027, h = Math.sqrt(Math.max(0, .0169 - k * k)); p.push(k, .34 - h * 1.22, 0, k, .34 + h * 1.22, 0, -h, .34 + k * 1.22, 0, h, .34 + k * 1.22, 0); } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const l = new THREE.LineSegments(b, new THREE.LineBasicMaterial({color: '#eaf8ff'})); g.add(l); g.userData.rede = l.material; return g; }
-function latinha() { const g = new THREE.Group(), o = {metalness: .5, roughness: .25}; peca(new THREE.CylinderGeometry(.046, .046, .19, 20), '#2fb072', 0, 0, 0, g, o); peca(new THREE.CylinderGeometry(.0468, .0468, .075, 20), '#fff6dc', 0, .005, 0, g); peca(new THREE.CylinderGeometry(.022, .046, .035, 20), '#e6ecf0', 0, .112, 0, g, o); peca(new THREE.CylinderGeometry(.018, .02, .04, 14), '#e8402f', 0, .148, 0, g); return g; }
-function chinelo() { const g = new THREE.Group(), s = peca(new THREE.CapsuleGeometry(.055, .15, 5, 16), '#2f7fe0', 0, 0, 0, g); s.rotation.x = Math.PI / 2; s.scale.set(1, 1, .3); const s2 = peca(new THREE.CapsuleGeometry(.05, .148, 5, 16), '#fff6e2', 0, .009, 0, g); s2.rotation.x = Math.PI / 2; s2.scale.set(1, 1, .28); [-1, 1].forEach(k => { const t = peca(new THREE.CapsuleGeometry(.009, .11, 4, 8), '#ffd22e', k * .028, .034, -.035, g); t.rotation.set(1.35, 0, k * -.42); }); return g; }
+function raquete() { const g = new THREE.Group(); peca(new THREE.CapsuleGeometry(.026, .2, 4, 10), '#ffd22e', 0, 0, 0, g); peca(new THREE.CylinderGeometry(.014, .02, .12, 8), '#e8402f', 0, .15, 0, g); const a = peca(new THREE.TorusGeometry(.13, .017, 10, 30), '#e8402f', 0, .34, 0, g); a.scale.y = 1.22; const p = []; for (let i = -4; i <= 4; i++) { const k = i * .027, h = Math.sqrt(Math.max(0, .0169 - k * k)); p.push(k, .34 - h * 1.22, 0, k, .34 + h * 1.22, 0, -h, .34 + k * 1.22, 0, h, .34 + k * 1.22, 0); } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const l = new THREE.LineSegments(b, new THREE.LineBasicMaterial({color: '#eaf8ff'})); g.add(l); mini(g,'orelhasDaRaquete',p=>{
+  for(const s of [-1,1]){
+    p('#e74c62',s*.081,.479,0,.041,.055,.024,-s*.53);
+    p('#ffb6a0',s*.081,.481,.013,.023,.033,.014,-s*.53);
+  }
+  p('#278a86',0,.015,0,.032,.086,.032);
+  p('#f6bf53',0,.138,0,.036,.026,.034);
+}); g.userData.rede = l.material; return g; }
+function latinha() { const g = new THREE.Group(), o = {metalness: .5, roughness: .25}; peca(new THREE.CylinderGeometry(.046, .046, .19, 20), '#2fb072', 0, 0, 0, g, o); peca(new THREE.CylinderGeometry(.0468, .0468, .075, 20), '#fff6dc', 0, .005, 0, g); peca(new THREE.CylinderGeometry(.022, .046, .035, 20), '#e6ecf0', 0, .112, 0, g, o); peca(new THREE.CylinderGeometry(.018, .02, .04, 14), '#e8402f', 0, .148, 0, g);
+mini(g,'rotulo',p=>{
+  for(const s of [-1,1]){
+    p('#533044',s*.016,.013,.044,.006,.009,.005);
+    p('#eb7869',s*.026,.004,.039,.005,.003,.005);
+  }
+  p('#eb4862',0,-.002,.047,.006,.004,.003);
+  p('#ffbf49',0,.155,-.018,.011,.012,.02);
+}); return g; }
+function chinelo() { const g = new THREE.Group(), s = peca(new THREE.CapsuleGeometry(.055, .15, 5, 16), '#2f7fe0', 0, 0, 0, g); s.rotation.x = Math.PI / 2; s.scale.set(1, 1, .3); const s2 = peca(new THREE.CapsuleGeometry(.05, .148, 5, 16), '#fff6e2', 0, .009, 0, g); s2.rotation.x = Math.PI / 2; s2.scale.set(1, 1, .28); [-1, 1].forEach(k => { const t = peca(new THREE.CapsuleGeometry(.009, .11, 4, 8), '#ffd22e', k * .028, .034, -.035, g); t.rotation.set(1.35, 0, k * -.42); });
+mini(g,'florDaTira',p=>{
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*.4;
+    p('#f95e70',Math.sin(a)*.017,.052,-.081+Math.cos(a)*.017,.012);
+  }
+  p('#ffdb7a',0,.06,-.081,.011);
+}); return g; }
 function animaHumano(e, t, dt) {
   const g = e.mesh, u = g.userData, o = u.o, vx = e.x - (e.ax ?? e.x), vz = e.z - (e.az ?? e.z), v = Math.hypot(vx, vz) / Math.max(dt, .001); e.ax = e.x; e.az = e.z; e.vel = segue(e.vel || 0, Math.min(v, 5), 9, dt); e.passo = (e.passo || 0) + e.vel * dt * 5.2; const dx = cam.position.x - e.x, dz = cam.position.z - e.z; g.visible = dx * dx + dz * dz < 3000;
   const k = 1 - Math.exp(-dt * 16), m = Math.min(1, e.vel / 1.6), s = Math.sin(e.passo), R = {}, tr = e.febre ? Math.sin(t * 45) * .05 : 0; g.position.set(e.x, (e.y || 0), e.z); let ry = e.ry;

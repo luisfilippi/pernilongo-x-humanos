@@ -29,6 +29,10 @@ Jogo 3D de navegador em estilo chibi, multiplayer e com bots, em que você vive 
 
 No celular, encoste o polegar para a rodinha de movimento aparecer, arraste do outro lado para olhar e use os botões. Sensibilidade, tamanho e modo canhoto ficam na pausa.
 
+## Vila do Zum
+
+As setas do menu alternam entre 32 moradores. A escolha fica salva neste navegador. A música começa depois da primeira interação. Use o botão de música no menu ou na pausa para silenciar só a trilha. O controle geral de som também afeta a música.
+
 ## Rodar
 
 Não tem build. Sirva a pasta e abra no navegador:
@@ -44,9 +48,9 @@ Hospedado fora do Claude, o jogo roda com bots. O multiplayer usa a sala ao vivo
 - `dados.js`: passivas, missões, melhorias, eventos, mapa e balanceamento
 - `luz.js`: materiais, céu, ciclo do dia e efeitos de imagem
 - `mundo.js`, `vida.js`: cenário, colisão, vegetação, clima e carros
-- `atores.js`, `bichos.js`: personagens com ossos e animação
+- `atores.js`, `bichos.js` e `chibi.js` montam as personagens, os acessórios e as animações a partir de `ossos.json`. As malhas são construídas no navegador e compartilhadas por visual.
 - `inimigos.js`, `bots.js`: inteligência dos predadores e dos bots
 - `rede.js`: multiplayer
-- `som.js`: som 3D sintetizado
+- `som.js` cuida dos efeitos em 3D. `trilha.js` alterna entre os quatro MP3 locais. Fontes e licenças em [CREDITOS.md](CREDITOS.md).
 - `jogo.js`: regras, controles, câmera e interface
-- `modelos.json`, `luz.json`, `tex/`: gerados por `ferramentas/esculpir.py`, `ferramentas/assar.py` e `ferramentas/texturas.py`. Rode `assar.py` sempre que mudar o mapa.
+- `ossos.json` e `modelos.json` (malhas antigas, fora do carregamento), `luz.json` e `tex/` são arquivos gerados por `ferramentas/esculpir.py`, `ferramentas/assar.py` e `ferramentas/texturas.py`. Rode `assar.py` sempre que mudar o mapa.

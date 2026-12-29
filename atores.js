@@ -1,7 +1,10 @@
-// Carrega modelos.json e monta personagens com ossos
+// Carrega ossos.json e monta personagens com ossos
 const MOD = {}; const b64 = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
-function preparaModelos(l) { for (const d of l) { const g = new THREE.BufferGeometry(), B = (a, n, z) => new THREE.BufferAttribute(a, n, z), p = b64(d.p, Int16Array), P = new Float32Array(p.length), c = b64(d.c, Uint8Array), rgb = new Float32Array(d.v * 3), asp = new Uint8Array(d.v), t = new Cor(); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * d.e; for (let i = 0; i < d.v; i++) { t.setRGB(c[i * 4] / 255, c[i * 4 + 1] / 255, c[i * 4 + 2] / 255, THREE.SRGBColorSpace); rgb[i * 3] = t.r; rgb[i * 3 + 1] = t.g; rgb[i * 3 + 2] = t.b; asp[i] = c[i * 4 + 3]; }
-    g.setAttribute('position', B(P, 3)); g.setAttribute('normal', B(b64(d.no, Int8Array), 3, true)); g.setAttribute('color', B(rgb, 3)); g.setAttribute('aspero', B(asp, 1, true)); g.setAttribute('masc', B(b64(d.m, Uint8Array), 1, true)); g.setAttribute('skinIndex', B(b64(d.bi, Uint8Array), 4)); g.setAttribute('skinWeight', B(b64(d.bw, Uint8Array), 4, true)); g.setIndex(B(b64(d.f, Uint16Array), 1)); g.computeBoundingSphere(); g.boundingSphere.radius *= 1.6; MOD[d.n] = {g, ossos: d.ossos}; } }
+// As malhas são geradas por chibi.js e reutilizadas por todos os atores.
+const moldeVazio = new THREE.BufferGeometry();
+function preparaModelos(lista) {
+  for (const {n, ossos} of lista) MOD[n]={g:moldeVazio,ossos};
+}
 function novoAtor(nome, o = {}) {
   const M = MOD[nome], u = {uLuz: {value: new THREE.Vector4(1, .2, .2, .2)}, uSangue: {value: 0}, uBrilho: {value: new Cor(0, 0, 0)}}, mt = material({vertexColors: true, ...o}, 'ator', {u}), m = new THREE.SkinnedMesh(M.g, mt), bs = {}, l = [];
   for (const [n, p, x, y, z] of M.ossos) { const b = new THREE.Bone(), q = p >= 0 ? M.ossos[p] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); (p >= 0 ? l[p] : m).add(b); l.push(b); bs[n] = b; }
