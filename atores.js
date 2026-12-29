@@ -5,7 +5,7 @@ function preparaModelos(l) { for (const d of l) { const g = new THREE.BufferGeom
 function novoAtor(nome, o = {}) {
   const M = MOD[nome], u = {uLuz: {value: new THREE.Vector4(1, .2, .2, .2)}, uSangue: {value: 0}, uBrilho: {value: new Cor(0, 0, 0)}}, mt = material({vertexColors: true, ...o}, 'ator', {u}), m = new THREE.SkinnedMesh(M.g, mt), bs = {}, l = [];
   for (const [n, p, x, y, z] of M.ossos) { const b = new THREE.Bone(), q = p >= 0 ? M.ossos[p] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); (p >= 0 ? l[p] : m).add(b); l.push(b); bs[n] = b; }
-  m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(l)); m.castShadow = true; m.receiveShadow = true; const g = new THREE.Group(); g.add(m); g.userData = {nome, m, o: bs, u, mt}; return g;
+  m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(l)); m.castShadow = true; m.receiveShadow = true; const g = new THREE.Group(); g.add(m); g.userData = {nome, m, o: bs, u, mt}; focinho(g.userData); return g;
 }
 function soltaAtor(g) { g.parent?.remove(g); g.traverse(o => { if (o.isSkinnedMesh) { o.skeleton.dispose(); o.material.dispose(); } }); }
 // asas: malha com nervuras desenhadas e um leque borrado quando batem rápido

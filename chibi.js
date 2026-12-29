@@ -1,6 +1,6 @@
 // Peças agrupadas por articulação para manter uma chamada de desenho por conjunto.
 const mini = (() => {
-  const bola = new THREE.SphereGeometry(1, 16, 10), rosto = new THREE.SphereGeometry(1, 40, 26), bloco = new THREE.BoxGeometry(2, 2, 2);
+  const bola = new THREE.SphereGeometry(1, 10, 7), rosto = new THREE.SphereGeometry(1, 28, 18), bloco = new THREE.BoxGeometry(2, 2, 2);
   const cache = new Map();
   return (pai, nome, montar) => {
     if (!cache.has(nome)) {
@@ -48,15 +48,60 @@ function carinha(p, y, frente, tom, inseto=false) {
   }
 }
 
+// Reúne as peças rígidas no esqueleto. A pose de repouso usa os
+// inversos da montagem original, mesmo quando a cabeça muda de escala.
+const moldes = new Map();
+function costura(u, modelo) {
+  const m=u.m, ossos=m.skeleton.bones;
+  if (!moldes.has(modelo)) {
+    const p=[], n=[], c=[], f=[], bi=[], bw=[], mascara=[];
+    ossos.forEach((osso,i)=>{
+      const base=m.skeleton.boneInverses[i].clone().invert();
+      for (const obj of osso.children) {
+        if(!obj.isMesh) continue;
+        obj.updateMatrix();
+        const parte=obj.geometry.clone().applyMatrix4(base.clone().multiply(obj.matrix));
+        const inicio=p.length/3;
+        for(const k of parte.index.array) f.push(inicio+k);
+        for(const [nome,destino] of [['position',p],['normal',n],['color',c]])
+          for(const x of parte.attributes[nome].array) destino.push(x);
+        for(let j=0;j<parte.attributes.position.count;j++){
+          bi.push(i,0,0,0); bw.push(1,0,0,0); mascara.push(osso===u.o.bar?1:0);
+        }
+      }
+    });
+    const geo=new THREE.BufferGeometry();
+    for(const [nome,dado] of Object.entries({position:p,normal:n,color:c}))
+      geo.setAttribute(nome,new THREE.Float32BufferAttribute(dado,3));
+    geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(bi,4));
+    geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(bw,4));
+    geo.setAttribute('masc',new THREE.Float32BufferAttribute(mascara,1));
+    geo.setAttribute('aspero',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(.7),1));
+    geo.setIndex(f);geo.computeBoundingSphere();geo.boundingSphere.radius*=1.6;
+    moldes.set(modelo,geo);
+  }
+  for(const b of ossos) for(const obj of [...b.children]) if(obj.isMesh)b.remove(obj);
+  m.geometry=moldes.get(modelo);
+}
+
+const figurinos=[
+ ['#c37554','#372039','#ef5668','#ffc144'],
+ ['#ffb07a','#6d3729','#238d91','#ffb733'],
+ ['#ffbd91','#42223a','#8561b6','#f66b78'],
+ ['#985337','#2f2139','#f09b37','#206b83'],
+ ['#df9063','#863627','#3d78ac','#ffe4a8'],
+ ['#b96b4a','#e8d6bf','#ba4273','#8ddac0'],
+ ['#ffca99','#502e2d','#62b471','#ffe674'],
+ ['#a85a41','#342239','#2586ac','#d8ff82']
+];
+const penteados=['Coques','Boné','Laço','Cachos','Topete','Coque alto','Tranças','Viseira'];
+const estilos=['Jardim','Praia','Festa','Pomar'];
+const totalVisuais=figurinos.length*estilos.length;
+
 function morador(u,n) {
-  // Mantém as articulações para andar, dormir e usar as ferramentas.
-  u.mt.visible=false;
-  u.m.castShadow=false;
-  const [pele,cabelo,roupa,detalhe]=[
-    ['#c37554','#372039','#ef5668','#ffc144'],
-    ['#ffb07a','#6d3729','#238d91','#ffb733'],
-    ['#ffbd91','#42223a','#8561b6','#f66b78']
-  ][n];
+  const corte=n%8, estilo=Math.floor(n/8);
+  const [pele,cabelo]=figurinos[(corte+estilo*3)%8];
+  const [,,roupa,detalhe]=figurinos[(corte+estilo*5)%8];
   const creme='#fff1cd', jeans='#343456';
   mini(u.o.cab,'rosto'+n,p=>{
     p(cabelo,0,.362,.077,.505,.485,.426);
@@ -66,14 +111,16 @@ function morador(u,n) {
       p(pele,.45*s,.266,-.02,.079,.092,.067);
       p('#ed8065',.46*s,.264,-.069,.04,.051,.021);
       p(cabelo,s*.415,.464,-.132,.08,.18,.116,s*.26);
-      if(n!==1)p(detalhe,s*.47,.184,-.064,.035);
+      if(corte!==1)p(detalhe,s*.47,.184,-.064,.035);
     }
-    if(n===0){
+    if(corte===0 || corte===3 || corte===5){
       for(let i=-4;i<=4;i++){
         const t=i*.335;
         p(cabelo,.394*Math.sin(t),.41+.274*Math.cos(t),-.265*Math.cos(t),.14,.149,.144);
       }
       for(const s of [-1,1]){
+        if(corte===3) continue;
+        if(corte===5){p(cabelo,0,.824,.067,.246,.168,.244);break;}
         p(roupa,s*.422,.672,0,.162,.158,.167);
         p(cabelo,s*.492,.758,0,.189,.19,.19);
         for(let j=0;j<7;j++){
@@ -86,25 +133,45 @@ function morador(u,n) {
         p(creme,.34+.074*Math.sin(a),.599+.074*Math.cos(a),-.37,.056);
       }
       p(detalhe,.34,.599,-.412,.054);
-    } else if(n===1){
-      p(roupa,0,.595,0,.529,.334,.47);
-      p(detalhe,0,.927,0,.065,.037,.065);
+    } else if(corte===1 || corte===7){
+      if(corte===7) p(cabelo,0,.633,0,.472,.282,.462);
+      p(roupa,0,.595,0,.529,corte===7?.119:.334,.47);
+      if(corte===1)p(detalhe,0,.927,0,.065,.037,.065);
       p(detalhe,.06,.568,-.363,.482,.063,.256,.045);
       p(creme,0,.716,-.444,.103,.098,.033);
       p(roupa,0,.716,-.471,.045,.045,.023);
       for(const s of [-1,1])p(cabelo,.378*s,.49,-.256,.085,.118,.062,s*.45);
+    } else if(corte===4){
+      for(let j=-2;j<=2;j++)p(cabelo,j*.155,.656,-.226,.153,.18,.158,-.48);
+      for(const s of [-1,1])p(cabelo,s*.051,.225,-.456,.063,.023,.025,s*.26);
     } else {
+      if(corte===6)for(const s of [-1,1])for(let j=0;j<4;j++)
+        p(j===3?detalhe:cabelo,s*(.49+.03*j),.42-.123*j,.02,.102);
       for(const s of [-1,1])p(cabelo,.411*s,.337,.125,.152,.384,.315,s*.13);
       for(let i=-2;i<=2;i++)p(cabelo,i*.159,.632-.018*i*i,-.303+.019*i*i,.132,.159,.121,.25);
       for(const s of [-1,1])p(detalhe,.332+s*.092,.734,-.329,.125,.079,.077,s*.48);
       p('#ffb340',.332,.734,-.398,.063);
     }
+    if(estilo===1||corte===5){
+      for(const s of [-1,1])for(let j=0;j<24;j++){
+        const a=j*Math.PI/12;
+        p(jeans,s*.161+.126*Math.cos(a),.28+.134*Math.sin(a),-.456,.02);
+      }
+      p(jeans,0,.288,-.458,.052,.015,.015);
+    }
+    if(estilo===2)for(const s of [-1,1])
+      p(detalhe,s*.449,.316,0,.098,.157,.148);
+    if(estilo===3)for(let j=0;j<3;j++)
+      p(creme,-.268+.032*j,.551+.024*j,-.419,.018);
   });
   mini(u.o.tr,'blusa'+n,p=>{
     p(roupa,0,.131,0,.207,.24,.17);
     p(creme,0,.293,0,.161,.051,.151);
     p(detalhe,0,.143,-.165,.065,.062,.016);
     p(creme,0,.15,-.18,.028,.027,.01);
+    if(estilo===3)p(roupa,0,.035,0,.251,.122,.211);
+    if(estilo===2)for(const s of [-1,1])p(detalhe,s*.089,.22,-.134,.032,.109,.024,-s*.19);
+    if(estilo===1)p(creme,0,.08,0,.214,.028,.175);
     p(jeans,0,-.025,0,.187,.095,.14);
   });
   for(const l of ['E','D']){
@@ -123,12 +190,12 @@ function morador(u,n) {
       p(creme,0,.054,-.104,.059,.017,.021);
     });
   }
+  costura(u,"vizinho"+n);
 }
 
 function mascote(u) {
   const ameixa='#43345f', mel='#ffb541', gelo='#fff4d7', goiaba='#f84960';
-  u.mt.visible=false;
-  u.m.castShadow=false;
+
   u.o.cab.scale.setScalar(1.18);
   u.o.cab.position.y=.216;
   mini(u.o.cab,'gorro',p=>{
@@ -168,6 +235,7 @@ function mascote(u) {
     for(const z of [.17,.38]) p(mel,0,-.045,z,.249,.235,.115);
     p('#ff9362',0,-.045,.61,.115,.11,.087);
   });
+  costura(u,'pernilongo');
   for(const {p,s,k} of u.asas){
     if(k) continue;
     const a=mini(p,'asa',b=>{
@@ -197,51 +265,124 @@ function maozinha(pai) {
   });
 }
 
-// Apliques visuais fora da malha estática e do cálculo de colisões.
-function varandaChibi() {
-  const verde='#268d89', claro='#62cfb5', nata='#fff0ce', rosa='#ef5860';
-  mini(cena,'varanda',(p,b)=>{
-    for(const x of [-6.4,-.9,3.3]){
-      for(const s of [-1,1]){
-        const j=x+s*.985;
-        b(verde,j,1.5,6.128,.188,.56,.052);
-        for(let i=0;i<7;i++) b(claro,j,1.03+i*.153,6.19,.151,.052,.036,0,.25);
-      }
-      b('#bd6251',x,.78,6.2,.85,.13,.16);
-      b('#ff9766',x,.88,6.2,.88,.057,.176);
-      for(let i=0;i<13;i++){
-        const a=x+(i-6)*.124,y=.957+.04*Math.sin(i*9);
-        p(i%2?'#398053':'#7abb50',a,y,6.3,.116,.116,.106);
-        if(i%2)continue;
-        for(let j=0;j<5;j++){
-          const t=j*1.2566;
-          p([rosa,'#fff6dd','#ff9378'][i%3],a+.059*Math.sin(t),y+.076+.059*Math.cos(t),6.4,.044);
-        }
-        p('#ffbc2a',a,y+.076,6.43,.043);
-      }
-      for(let i=-4;i<=4;i++){
-        const c=i%2?nata:rosa;
-        b(c,x+i*.216,2.26,6.34,.109,.045,.34,0,.36);
-        p(c,x+i*.216,2.12,6.645,.116,.112,.065);
-      }
-    }
-    for(let i=0;i<59;i++)p(i%2?'#e16c51':'#cd5340',-8.41+i*.29,2.979,6.39,.171,.134,.36,0,.258);
+
+// Os corpos continuam articulados. A cabeça acompanha o osso de cada espécie.
+const especiesChibi={
+  gato:['#f0903c',.208,.017,-.035],caramelo:['#d58b4b',.231,.04,-.032],
+  passaro:['#44aab8',.094,.026,-.014],morcego:['#71579b',.134,.008,-.019],
+  sapo:['#79bc50',.207,.064,-.133],aranha:['#544063',.108,.048,-.111],
+  lagartixa:['#64c89a',.082,.044,-.054],libelula:['#4896c7',.103,.019,-.046],
+  peixe:['#ff9052',.152,.022,-.146],larva:['#ad97e1',.128,.016,-.055]
+};
+function focinho(u){
+  const tipo=u.nome, dados=especiesChibi[tipo];
+  if(!dados)return;
+  const [cor,r,y,z]=dados, creme='#ffe8bc',tinta='#321f40',mel='#ffb938';
+  const m=mini(u.o.cab||u.o.s0||u.o.c,'bicho'+tipo,p=>{
+    p(cor,0,0,0,1,.874,.893);
+    p(creme,0,-.24,-.25,.863,.614,.68);
     for(const s of [-1,1]){
-      b(verde,-3.5+s*.652,1.1,6.129,.06,1.1,.056);
-      const x=-3.5+s*1.04;
-      p('#c75d4d',x,.21,6.45,.251,.262,.251);
-      p('#fa8766',x,.337,6.45,.27,.081,.27);
-      for(let i=-2;i<=2;i++)p(i%2?'#499d66':'#8cbd54',x+i*.103,.57,6.45+.06*Math.sin(i*5),.1,.34-.037*Math.abs(i),.125,-i*.41);
+      const x=.411*s, a=tipo==='sapo'?.43:.063;
+      if(tipo==='sapo')p(cor,x,a,0,.447,.57,.75);
+      p(tinta,x,a,-.807,.178,.213,.121);
+      p('#fffceb',x+.043,a+.078,-.913,.06);
+      p('#f67d7d',s*.607,a-.22,-.719,.139,.074,.07);
+      if(tipo==='gato'||tipo==='morcego'){
+        p(cor,s*.65,.63,0,.274,.557,.32,-s*.417);
+        p('#ff9985',s*.68,.738,-.164,.157,.32,.188,-s*.417);
+      }
+      if(tipo==='caramelo')p('#834735',s*.888,.12,.06,.32,.653,.352,s*.34);
+      if(tipo==='aranha')p(mel,s*.67,.354,-.544,.106);
+      if(tipo==='libelula'||tipo==='larva'){
+        p(tinta,s*.31,.913,.06,.046,.349,.053,-s*.38);
+        p(mel,s*.442,1.197,.06,.098);
+      }
+      if(tipo==='peixe'||tipo==='lagartixa')p(mel,s*.895,.215,.017,.229,.281,.093,-s*.74);
+      p(tinta,.074*s,-.23,-.927,.098,.026,.021,s*.42);
     }
-    b(verde,-3.5,2.201,6.13,.72,.065,.059);
-    b('#9d5340',-3.5,2.47,6.15,.44,.147,.064);
-    for(const s of [-1,1]) p('#9d5340',-3.5+s*.44,2.47,6.15,.14,.147,.064);
-    for(let i=0;i<5;i++)p(nata,-3.5+.086*Math.sin(i*1.257),2.47+.086*Math.cos(i*1.257),6.23,.057);
-    p('#ffa82f',-3.5,2.47,6.267,.064);
-    for(let i=-6;i<=17;i++)for(let j=0;j<5;j++)
-      b(['#edab84','#e99a77','#f4ba90'][(i+10+j*2)%3],-3.5+i*.65,0,6.32+j*.64,.324,.005,.319);
-    p(verde,-3.5,.014,6.62,.75,.014,.392);
-    p(claro,-3.5,.024,6.62,.67,.014,.331);
-    for(let i=-2;i<=2;i++)p(nata,-3.5+.19*i,.039,6.62,.045,.008,.045);
+    if(tipo==='passaro')p(mel,0,-.126,-.913,.226,.141,.273);
+    if(tipo==='gato'||tipo==='caramelo')p(tinta,0,-.107,-.934,.112,.081,.068);
+    if(tipo==='sapo'||tipo==='passaro')for(let j=-1;j<=1;j++)
+      p(tipo==='sapo'?mel:'#175e75',j*.196,.813,.024,.102,.213,.114,-.45);
   });
+  m.scale.setScalar(r);m.position.set(0,y,z);
+  const o=u.o;
+  const parte=(osso,fn)=>mini(o[osso],tipo+'-'+osso,fn);
+  const pelo='#fff0c2', ponta='#673c53';
+  if(tipo==='larva'){
+    for(let j=1;j<9;j++)parte('s'+j,p=>p(j%2?cor:'#d4b3e4',0,0,0,.091-j*.006,.091-j*.006,.085));
+  } else if(tipo==='peixe'){
+    parte('c',p=>{p(cor,0,0,.015,.119,.138,.223);p(pelo,0,0,.052,.12,.139,.051);});
+    parte('r1',p=>p(cor,0,0,.08,.08,.087,.158));
+    parte('r2',p=>{for(const s of [-1,1])p(mel,0,s*.051,.076,.04,.065,.111,0,-s*.51)});
+  } else if(tipo==='gato'||tipo==='caramelo'){
+    const cao=tipo==='caramelo', h=cao?.15:.11;
+    parte('c',p=>{
+      p(cor,0,-.021,.031,h,h,.263);
+      p('#e04460',0,.008,-.138,h+.018,h+.01,.044);
+      p(mel,0,-h,-.153,.039);
+    });
+    parte('r1',p=>p(cor,0,.042,.052,.045,.046,.116,0,-.75));
+    parte('r2',p=>{p(cor,0,.066,.038,.044,.125,.045,0,.46);p(pelo,0,.171,.087,.047);});
+    for(const l of ['E','D'])for(let j=0;j<2;j++){
+      const nome='p'+l+j;
+      parte(nome,p=>p(cor,0,-h*.33,0,.059,h*.73,.069));
+      parte(nome+'b',p=>{
+        p(cor,0,-h*.35,0,.05,h*.64,.052);
+        p(pelo,0,-h+.045,-.018,.062,.047,.078);
+      });
+    }
+  } else if(tipo==='aranha'){
+    parte('ab',p=>{p(cor,0,.015,.018,.132,.119,.155);p('#ae82db',0,.109,.037,.072,.035,.073)});
+    for(const l of ['E','D'])for(let j=0;j<4;j++){
+      const s=l==='E'?-1:1,b='p'+l+j, elo=o[b+'b'].position;
+      parte(b,p=>{
+        for(let k=0;k<5;k++)p(cor,elo.x*k/4,elo.y*k/4,elo.z*k/4,.029);
+      });
+      parte(b+'b',p=>{
+        p(cor,s*.032,-.074,0,.025,.115,.026,s*.39);
+        p('#a479cd',s*.066,-.156,0,.032);
+      });
+    }
+  } else if(tipo==='lagartixa'){
+    parte('c',p=>p(cor,0,0,.035,.055,.044,.118));
+    parte('c1',p=>p(cor,0,0,.031,.062,.053,.123));
+    for(let i=0;i<5;i++)parte('r'+i,p=>p(i%2?cor:'#96d890',0,0,.041,.048-i*.009,.036-i*.006,.081));
+    for(const l of ['E','D'])for(let j=0;j<2;j++)parte('p'+l+j,p=>{
+      const s=l==='E'?-1:1;
+      p(cor,s*.035,-.006,0,.063,.021,.024);
+      for(let k=-1;k<=1;k++)p(mel,s*.085,-.018,k*.021,.021,.014,.014);
+    });
+  } else if(tipo==='sapo'){
+    parte('c',p=>p(cor,0,0,.085,.184,.139,.198));
+    parte('papo',p=>p(pelo,0,.003,-.018,.083,.068,.084));
+    for(const l of ['E','D']){
+      parte('p'+l,p=>p(cor,0,0,0,.105,.102,.132));
+      parte('p'+l+'3',p=>p('#a2d75d',0,0,0,.079,.046,.108));
+      parte('b'+l,p=>p(cor,0,-.041,0,.056,.108,.061));
+    }
+  } else if(tipo==='libelula'){
+    parte('c',p=>p(cor,0,0,.01,.064,.064,.169));
+    for(let i=1;i<=2;i++)parte('r'+i,p=>{
+      p(cor,0,0,.099,.041,.042,.153);p(mel,0,0,.159,.043,.043,.039);
+    });
+  } else {
+    const ave=tipo==='passaro';
+    parte('c',p=>{
+      p(ave?mel:cor,0,-.02,.012,ave?.072:.109,ave?.071:.105,ave?.096:.153);
+      if(ave)for(const s of [-1,1])p('#f58738',s*.034,-.079,0,.019,.013,.042);
+    });
+    for(const l of ['E','D']){
+      const s=l==='E'?-1:1;
+      parte('a'+l,p=>{
+        if(ave)p(cor,s*.045,0,.033,.085,.027,.056);
+        else {
+          p(ponta,s*.134,0,0,.18,.038,.073);
+          for(let j=0;j<3;j++)p('#8968b0',s*(.09+.128*j),.01,.075-j*.019,.113,.023,.135-j*.022);
+        }
+      });
+    }
+  }
+  costura(u,tipo);
+
 }
