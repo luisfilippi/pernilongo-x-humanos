@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pernilongo x Humanos</title>
+<meta name="claude:search" content="Jogo 3D multiplayer com bots, simulador de mosquito em estilo chibi num bairro brasileiro. O jogador é mosquito (nasce larva, suga sangue, foge de sapo, aranha, morcego e gato, cumpre missões, bota ovos e reencarna acumulando habilidades passivas) ou humano (caça com tapa, raquete elétrica, inseticida e chinelo). Tem dia e noite, chuva, apagão e carro do fumacê. Roguelike de linhagem, pernilongo, dengue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Titan+One&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Jogo"></canvas>
+<div id="marcas" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="objetivo"></div>
+  <div id="missoes"></div>
+  <div id="lado"><canvas id="mapa"></canvas><div id="hora"></div><div id="placar"></div></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="mira"></div>
+  <div id="evento"></div>
+  <div id="aviso"></div>
+  <div id="acao"></div>
+  <div id="oferta"></div>
+  <div id="barras"></div>
+  <div id="passivas"></div>
+  <div id="armas"></div>
+</div>
+<div id="toque" hidden><div id="stick"><i></i></div><div id="botoes"></div></div>
+<main id="menu">
+  <section>
+    <h1>Pernilongo <span>x Humanos</span></h1>
+    <p class="sub">Nasça na água parada, beba sangue, bote ovos e reencarne mais forte. Ou pegue o chinelo e acabe com a linhagem dos outros.</p>
+    <div class="campos">
+      <label>Seu nome<input id="nome" maxlength="14" autocomplete="off" spellcheck="false"></label>
+      <label>Sala<input id="sala" maxlength="16" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="lados">
+      <button id="jogarM" disabled><b>Ser mosquito</b><span id="linhaM"></span></button>
+      <button id="jogarH" disabled><b>Ser humano</b><span id="linhaH"></span></button>
+    </div>
+    <div id="carrega"><i></i><span>Montando o bairro…</span></div>
+    <claude-share></claude-share>
+    <p id="rede" role="status">Procurando a sala online…</p>
+    <details><summary>Como se joga</summary><div id="ajuda"></div></details>
+  </section>
+</main>
+<div id="painel" hidden><section></section></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="dados.js"></script>
+<script src="luz.js"></script>
+<script src="atores.js"></script>
+<script src="mundo.js"></script>
+<script src="vida.js"></script>
+<script src="som.js"></script>
+<script src="bichos.js"></script>
+<script src="rede.js"></script>
+<script src="inimigos.js"></script>
+<script src="bots.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
