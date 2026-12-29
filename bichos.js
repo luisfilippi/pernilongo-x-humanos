@@ -6,6 +6,7 @@ const gSombra = new THREE.PlaneGeometry(1, 1), mSombra = new THREE.MeshBasicMate
 function chaoEm(x, y, z) { let c = 0; for (const s of solidosEm(x, z)) if (x > s[0] && x < s[3] && z > s[2] && z < s[5] && s[4] <= y + .03 && s[4] > c) c = s[4]; return c; }
 function modeloMosquito(cor, dengue) {
   const g = novoAtor(dengue ? 'dengue' : 'mosquito'), u = g.userData; u.mt.color.copy(TINTAS[cor % TINTAS.length]); u.asas = []; for (const s of [-1, 1]) for (const k of [0, 1]) { const w = asa('mosquito', k ? .62 : .98); w.scale.x *= s; const p = new THREE.Group(); p.position.set(s * .09, .2, -.02 + k * .07); p.add(w); u.o.c.add(p); u.asas.push({p, s, k}); }
+  mascote(u);
   u.sm = new THREE.Mesh(gSombra, mSombra.clone()); u.sm.rotation.x = -Math.PI / 2; cena.add(u.sm); u.larva = novoAtor('larva'); u.larva.scale.setScalar(.16); u.larva.visible = false; cena.add(u.larva); cena.add(g); return g;
 }
 const _up = new V3(0, 1, 0), _m1 = new THREE.Matrix4(), _q1 = new THREE.Quaternion(), _n = new V3();
